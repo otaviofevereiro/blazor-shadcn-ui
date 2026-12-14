@@ -1,13 +1,13 @@
 ---
 name: to-spec
-description: Turn the current conversation into a spec and publish it to the project issue tracker. Use when the user wants a spec from what was already discussed. Do not grill; confirm test seams only when they are not already agreed.
+description: Turn agreed scope into a concise spec with testable acceptance and testing decisions. Save locally or publish only when authorized.
 ---
 
 # To Spec
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do not grill the user. Synthesize what you already know. The only question in this skill is the seam confirmation in step 2, and only when those seams are not already agreed.
+This skill takes the current conversation context and codebase understanding and produces a concise spec. Do not grill the user. Synthesize what is already known; ask only when a test seam is still load-bearing and unresolved.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, ask the user how this repo tracks issues and which labels to use.
+Use the configured issue tracker when known. Otherwise save the spec under `.scratch/<initiative-slug>/spec.md`; do not ask merely to choose a tracker. Ask before publishing remotely if that action was not authorized.
 
 ## Process
 
@@ -17,7 +17,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 If those seams are not already agreed in this conversation, ask the user to confirm them. If they are agreed, keep them.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the concise spec using the template below. Save it locally when no tracker is configured; publish remotely only when authorized and use the configured triage label.
 
 <spec-template>
 
@@ -25,25 +25,13 @@ If those seams are not already agreed in this conversation, ask the user to conf
 
 The problem that the user is facing, from the user's perspective.
 
-## Solution
+## Desired Outcome
 
-The solution to the problem, from the user's perspective.
+State the desired user outcome in one or more testable statements. Add user stories only when they clarify distinct actors or behavior.
 
-## User Stories
+## Decisions
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
-
-1. As an <actor>, I want a <feature>, so that <benefit>
-
-<user-story-example>
-1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
-</user-story-example>
-
-This list of user stories should be extremely extensive and cover all aspects of the feature.
-
-## Implementation Decisions
-
-A list of implementation decisions that were made. This can include:
+A concise list of decisions that affect behavior or implementation. This can include:
 
 - The modules that will be built/modified
 - The interfaces of those modules that will be modified
@@ -57,22 +45,18 @@ Do NOT include specific file paths or code snippets. They may end up being outda
 
 Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
-## Testing Decisions
+## Acceptance and Testing
 
-A list of testing decisions that were made. Include:
+A concise list of acceptance and testing decisions. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
-- After a change, run all tests in the current project before calling the work done
-- If the product has a user-visible UI, a UI integration case for the new flow and a regression pass of the existing UI suite
+- Relevant tests per ticket; complete project suite during initiative QA
+- If the product has a user-visible UI, an integration case for the new flow and a suite run during initiative QA
 
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.
-
-## Further Notes
-
-Any further notes about the feature.
 
 </spec-template>

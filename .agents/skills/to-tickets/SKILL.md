@@ -7,7 +7,7 @@ description: Break a plan, spec, or conversation into tracer-bullet tickets with
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, ask the user how this repo tracks issues and which labels to use.
+Use the configured issue tracker when known. Otherwise write one local ticket per file under `.scratch/<initiative-slug>/issues/`; ask before publishing remotely if that action was not authorized.
 
 ## Process
 
@@ -39,21 +39,23 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
-### 4. Quiz the user
+### 4. Confirm scope when needed
 
-Present the proposed breakdown as a numbered list. For each ticket, show:
+For planning-only requests or when ticket granularity/blockers are still uncertain, present the proposed breakdown and ask the user to confirm:
+
+- Does the granularity feel right?
+- Are the blocking edges real prerequisites?
+- Should any tickets be merged or split?
+
+For an implementation request that already authorizes the scope, do not pause to re-confirm settled decisions. Write local tickets directly when no tracker is configured. Ask before publishing to a remote tracker if that action was not authorized.
+
+For each ticket, show:
 
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 
-Ask the user:
-
-- Does the granularity feel right? (too coarse / too fine)
-- Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
-- Should any tickets be merged or split further?
-
-Iterate until the user approves the breakdown.
+Iterate when the scope or dependency edges remain unclear. Do not ask the user to re-approve scope already authorized for implementation.
 
 ### 5. Publish the tickets to the configured tracker
 

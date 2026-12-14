@@ -1,8 +1,8 @@
 ---
 name: testing
 description: >
-  Default .NET test split. After any code change, run all tests in the current project
-  before calling the work done. A user-visible UI change also needs a UI integration case.
+  Validate changed behavior with relevant tests per ticket, then run the full project suite
+  once during initiative QA. A visible UI change also needs an integration case.
   Use when test projects are in play, or the product has a user-visible UI.
 ---
 
@@ -24,10 +24,10 @@ response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
 A change to authorization, search, or media without tests is incomplete.
 
-After any code change in an issue: run **all project tests except the UI suite** before calling that issue done. Use the runner and test projects this repo already documents (`dotnet test` on the solution, npm test, every non-UI `*Tests*` project — not a filter to one file, not a neighboring repo). Focused runs during the red-green loop are fine. A red project test is a defect in this change; fix it and re-run. Do not call the issue done while any project test is red. If the suite cannot run here, say what you could not run.
+Before ticket review, run the tests that exercise the changed behavior and the relevant static checks using the repository's documented tools. Focused runs during the red-green loop are fine. A red relevant test is a defect in this change; fix it and re-run. Record commands and results. If relevant tests cannot run here, say what could not run.
 
-The initiative-end run is every test project, including the UI suite when the user agreed.
+After every ticket is approved, initiative QA runs the complete project test suite once, including the UI suite when the product has one. Reuse valid ticket evidence; do not rerun an unchanged expensive suite without a reason.
 
-If the product has a user-visible UI, a change to that UI is incomplete until a UI integration case covers the new or changed flow. Write that case in the issue. Run the UI suite once at the end of the initiative, after the user agrees, together with all project tests. If there is no UI test project, add one with Playwright (or the runner the repo already documents). Host HTTP tests still cover authorization and private bytes.
+If the product has a user-visible UI, a change to that UI is incomplete until a UI integration case covers the new or changed flow. Write that case in the ticket. Run the UI suite once during initiative QA, together with all project tests. If there is no UI test project, add one with Playwright (or the runner the repo already documents). Host HTTP tests still cover authorization and private bytes.
 
 The procedure is the `ui-testing` skill. When Playwright is the harness, also follow `playwright`.

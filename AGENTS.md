@@ -1,107 +1,53 @@
 ﻿<!-- ia -->
 # Agent instructions
 
-This catalog is host-agnostic. `AGENTS.md` is always-on. Skills live in `.agents/skills/`.
+This catalog is host-agnostic. `AGENTS.md` is the process index; reusable procedures live in `.agents/skills/`.
 
-Read `.agents/skills/prompt-token-efficiency/SKILL.md` before writing or rewriting a prompt.
+## Working rules
 
-A new implementation is one **initiative**. Classify it before any gate: **bug** (behavior is wrong), **feat** (new behavior), **improvement** (behavior stays; quality, cost, or structure changes). If more than one fits, ask. Do not pick.
+- Search the repository for existing names, interfaces, and behavior. Check project docs for intended behavior and authoritative docs for unfamiliar APIs or configuration. Don't present unverified paths or symbols as existing.
+- Ask when an unresolved choice materially affects behavior, scope, safety, or compatibility. Proceed with low-risk, reversible assumptions; state them when they matter.
+- Stay within scope. Deliver working changes, not placeholder implementations. Change public contracts only when required; update affected tests and docs together.
+- Lead with the answer or the decision needed.
 
-Not an initiative: a typo, comment, formatting, or lockfile → edit only. A named skill → run that skill. Do not open either pipeline.
+## Initiative workflow
 
-## Pipelines
+For multi-step features, fixes, and improvements, load `.agents/skills/initiative-orchestration/SKILL.md`. One Orchestrator owns scope, decisions, execution state, quality gates, and the delivery report. Use bounded Worker and separate read-only Reviewer contexts when the host supports delegation; skills define their procedures, not host-specific agent profiles.
 
-Open a gate only when skipping it would change the result. Run one open gate at a time. Finish it before the next. Read that gate's skills, do the work, then start the next gate.
+Classify changes as `bug`, `feat`, or `improvement`. Keep quick edits and standalone reviews lightweight. Scale discovery, tickets, and persistent state to risk and complexity; ask only when a decision changes behavior, scope, safety, or compatibility.
 
-**Scope** (this session): `discover → design → usability → spec → tickets`
-
-**Implementation** (one agent per issue): `implement or fix → review → discuss → adjust → qa → document`
-
-| Gate | Open when | Skills |
-|---|---|---|
-| Discover | Every initiative | `research`, `grill-with-docs` |
-| Design | A seam, module shape, or screen is undecided | `codebase-design`; `architecture` if layered; `frontend-design` if a screen is in scope |
-| Usability | A user-visible flow is new or reshaped | see Usability |
-| Spec | New behavior or contract, and no spec | `to-spec` |
-| Slice | More than one demoable slice | `to-tickets` |
-| Implement | Class is feat or improvement | `implement`, `tdd`, `testing`, matching binds; `frontend-design` when UI files change; `ui-testing` writes the case and does not run it |
-| Fix | Class is bug | `fix`, `tdd`, `testing`, matching binds; `frontend-design` when UI files change. Same UI-test rule as Implement |
-| Review | Behavior, contract, or structure changed | `code-review` |
-| QA | User-visible behavior, or the spec has acceptance checks | `testing`; `preview` if the change is visible in a running app. Project tests only |
-| Document | Behavior, stack, CI, API, or catalog docs would be wrong | see Document |
+- Use `fix` for bugs and `implement` for features or improvements. Apply only relevant domain skills.
+- Validate each ticket against its acceptance checks before review. Blocking review findings prevent completion. Run initiative QA after all tickets are approved.
+- For visible UI changes, load `frontend-design` before implementation. When a user-visible flow changes, load `ui-testing` to add an integration case; run the UI suite during initiative QA.
+- Create tickets only for independently verifiable outcomes or real prerequisites. Use the configured issue tracker, or `.scratch/<initiative-slug>/issues/` when none is configured. Do not publish remotely without authorization.
+- For multi-ticket work, context handoffs, or work spanning sessions, keep `.scratch/<initiative-slug>/state.md` current. See the orchestration skill's execution record.
+- Commit only when the user or approved execution mode authorizes it. Each committed ticket must have a focused commit containing only that ticket's changes. Do not push, merge, or deploy without explicit authorization.
 
 ## Manual
 
-A gate does not open these. Run one only when the user names it.
-
-| Skill | Call when |
+| Skill | Use when |
 |---|---|
 | `improve-codebase-architecture` | The user asks for an architecture review or a deepening scan |
-| `security-review` | The user asks for a security review |
-| `performance` | The user asks for a performance review of a named cost |
+| `security-review` | The user asks for a security review, or orchestration selects it for a security-sensitive change |
+| `performance` | The user names a performance cost, or acceptance/risk requires performance evidence |
 | `apple-design` | The user asks for an HIG review or design feedback on a screen |
 
-Discover always runs `research` and `grill-with-docs` in this session. That pass defines the initiative scope. Search the repo there before other questions.
+Design stops at seams, states, and a visual plan; it does not write product code. Usability review is read-only. Keep optional specialist review risk-based, not automatic for every change.
 
-Design stops at seams, states, and the visual plan. It does not write product code. Usability reviews that plan. It does not restyle it.
+## Document
 
-Review is read-only. Fixed point: the merge-base of `HEAD` and the repo's default branch. No new commits → `git diff HEAD`.
+Update the matching document in the same task:
 
-Discuss stays in that agent's session. One heading per review gate. Do not merge findings across gates. Ask which findings to apply. Skip discuss when the review returned no findings.
-
-Adjust uses `tdd` on accepted findings only, then re-runs only the gates that owned an accepted finding. Stop when that re-run is clean or the user stops.
-
-### Agentic development
-
-After the scope pipeline, ask whether to start agentic development.
-
-If yes, use one branch for the initiative. Run one agent per issue, in blocker order, one at a time. A bug issue uses Fix. A feat or improvement issue uses Implement. Each agent runs the implementation pipeline for that issue only.
-
-Each agent commits only the files it changed in its own context. Leave every other change unstaged.
-
-After the last issue, ask once whether to run UI tests. Run all project tests. If the user agreed, run the UI suite once. When that run is green, push the branch and open one PR for the initiative. A red suite is fixed and re-run before the PR.
-
-Outside agentic development, commit only when the user asked.
-
-### Update a product repo
-
-When this catalog changed and a product repo should receive it, run one agent after the initiative. That agent does not edit the product's `.agents/skills/`. It runs the installer from this checkout. Ask for the target path when it is not already known, then run:
-
-```bash
-bash ./scripts/setup.sh -Target ~/src/my-app
-```
-
-```powershell
-.\scripts\setup.ps1 -Target C:\src\my-app
-```
-
-The same command updates an existing install. Omit `-Skills` to keep the bind skills in `ia-lock.json`. Add `-Skills csharp,blazor` only for bind skills the product needs. `-All` installs every skill.
-
-### Usability
-
-Read-only. Judge the path, labels, empty state, error recovery, and focus against the Build floor of `frontend-design`. Do not restyle and do not write code. An HIG review is the manual skill `apple-design`.
-
-### Document
-
-Update the matching document in the same task.
-
-- Product or domain behavior → the product or domain doc
-- Stack, tests, CI, local run → the engineering or setup doc
-- Product-specific agent constraints → product docs, and product `AGENTS.md` outside any `<!-- ia -->` block
-- Catalog skills (`.agents/skills/**` when `ia-lock.json` is present) → edit this catalog, then the update agent runs the installer in Update a product repo. Do not edit installed copies
-- This tree is the ia catalog → edit `.agents/skills/` here and keep `catalog.json` and `docs/rules.md` in agreement
-- A shipped-vs-planned status doc → refresh it
-- Skip docs for comment-only, formatting, lockfile, or a refactor that does not change behavior, contracts, or locked choices
-- A new decision is written in the doc with the change
+- Product or domain behavior → product or domain doc
+- Stack, tests, CI, local run → engineering or setup doc
+- Catalog skills → `.agents/skills/`, `catalog.json`, and `docs/rules.md`
+- Product-specific agent constraints → product docs and product `AGENTS.md` outside any `<!-- ia -->` block
+- Refresh a shipped-vs-planned status doc when its claims change
+- Skip docs for comment-only, formatting, lockfile, or behavior-preserving refactors
 
 ## Bind
 
 Read the skill files that bind. Do not apply a stack skill this repo does not have.
-
-**Always** (every task):
-
-- `.agents/skills/verify-before-writing/SKILL.md`
-- `.agents/skills/scope-and-tone/SKILL.md`
 
 **When the product has this shape:**
 
@@ -117,14 +63,14 @@ Read the skill files that bind. Do not apply a stack skill this repo does not ha
 - `*.razor` → `.agents/skills/blazor/SKILL.md`
 - `*.yml` / `*.yaml` / `*.bicep` → `.agents/skills/azure-cicd/SKILL.md`
 
+**When this task involves:**
+
+- writing or rewriting prompts for LLM use → `.agents/skills/prompt-token-efficiency/SKILL.md`
+
 Skills win on their topic. Do not contradict them here.
 
 ## Specify and slice
 
-`to-spec` publishes a spec. `to-tickets` breaks it into **tracer-bullet** vertical slices: each slice is demoable, sized for one fresh context window, and lists the tickets that **block** it. Prefactor first. Wide refactors are expand–contract, not tracer bullets.
-
-Quiz the user on granularity and blockers before publishing tickets. Work the **frontier**: tickets whose blockers are done.
-
-If the issue tracker and triage labels are not in `docs/agents/issue-tracker.md` or this conversation, ask before publishing. Local fallback: `.scratch/<feature-slug>/issues/`, one file per ticket.
+Do not create a spec or tickets for a trivial, single-outcome change. For material behavior or multi-ticket work, record concise requirements, decisions, acceptance checks, and true blockers in the configured tracker or local `.scratch/` artifacts. Use `to-spec` or `to-tickets` when requested or when their procedure is needed; do not ask for approval to restate scope already authorized by the user.
 <!-- /ia -->
 

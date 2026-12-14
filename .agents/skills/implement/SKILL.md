@@ -1,18 +1,14 @@
 ---
 name: implement
-description: Implement work from a spec or set of tickets. Use when the user wants a spec or tickets built, or asks to implement a piece of work. Composes `tdd`, `frontend-design` when building or reshaping UI, and `ui-testing` to write the UI case. Does not run the UI suite, review, document, or commit.
+description: Implement a bounded feature or improvement ticket with relevant tests and skills. Does not review or update initiative documentation; commits only when the orchestrator authorizes them.
 ---
 
 # Implement
 
-Implement the work described by the user in the spec or tickets. Do not start the next stage. Do not review, update docs, or commit.
+Implement the work described by the user or ticket. Do not start the next stage, review the change, or update initiative documentation. Commit only when the orchestrator explicitly authorizes a ticket commit; then stage only files changed for that ticket.
 
 Use the `tdd` skill where possible, at pre-agreed seams.
 
-After each change: typecheck as you go. Before calling the work done: run **all project tests except the UI suite** (the runner and every non-UI test project this repo documents — not a single-file filter). A red test is a defect in this change — fix it and re-run. Do not stop while any project test is red.
+Apply skills relevant to the change. Before review, run the ticket's acceptance checks and relevant tests; fix relevant failures and report any checks you could not run.
 
-If the work builds or reshapes a user-visible UI, use the `frontend-design` skill before writing that UI. A HIG review stays in `apple-design`.
-
-If the product has a user-visible UI, use the `ui-testing` skill to write a UI integration test for the changed flow. Do not run the UI suite. The initiative runs that suite once, after the user agrees.
-
-Return what changed, the project-test command, and the result.
+Return what changed, validation commands and results, commit reference if authorized, and unresolved risks.

@@ -1,13 +1,13 @@
 ---
 name: ui-testing
-description: Write a UI integration test for a changed flow. The suite runs once at the end of the initiative, after the user agrees. Use when the product has a user-visible UI, or when implementing a user-visible surface.
+description: Write a UI integration test for a changed flow; run the suite once during initiative QA. Use when the product has a user-visible UI, or when implementing a user-visible surface.
 ---
 
 # UI testing
 
 When the product has a user-visible UI, write a **UI integration test** for the new or changed flow during the issue. Do not execute UI tests in that issue.
 
-The initiative runs the **existing UI suite** once, after the last issue, and only after the user agrees. If they decline, leave the suite unrun and say so. A red suite at that run is a defect: fix it and re-run before the pull request.
+Initiative QA runs the **existing UI suite** once after all tickets are approved. A red suite is a defect: create a remediation ticket, fix it, and re-run QA before delivery.
 
 This skill is the procedure. The invariant is `testing`. When Playwright is the harness, also follow `playwright`. Write the new case with the `tdd` skill.
 
@@ -65,9 +65,9 @@ Cover the edge states the change actually touches (empty, error, route or flag v
 
 If the repo has no case for this flow yet, create it. Missing harness is not a reason to skip the case.
 
-## 4. Leave the suite for the initiative
+## 4. Leave the suite for initiative QA
 
-Write the case. Do not run the UI suite in this issue. The initiative asks once, then runs that suite once with all project tests, before the pull request.
+Write the case. Do not run the full UI suite in this ticket. Initiative QA runs it once with all project tests after every ticket is approved.
 
 If the suite cannot run there (no browser, CI-only), still write the case and say what could not run.
 

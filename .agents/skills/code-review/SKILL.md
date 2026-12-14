@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: Review changes since a fixed point along three axes, Standards, Spec, and Excess, in that order in this session. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to review since a commit, branch, or tag.
+description: Independently review a ticket changeset or user-requested diff for standards, specification, correctness, and excess. Return actionable findings and an explicit approval status.
 ---
 
 # Code Review
@@ -13,7 +13,15 @@ Three-axis review of the diff between `HEAD` and a fixed point the user supplies
 
 Run the three axes in this session, in order: Standards, then Spec, then Excess. Do not spawn a sub-agent. Finish one axis and record its report before starting the next. The checklists below give each finding one owner, so the same hunk is not scored twice.
 
-The issue tracker should have been provided to you. If `docs/agents/issue-tracker.md` is missing, ask the user how this repo tracks issues.
+When an orchestrator delegates a ticket review, use the supplied ticket, diff range, and validation evidence instead of asking the user for them. Review in a separate context from implementation. Never review changes you authored or edit the implementation. For each finding, include a stable identifier, severity, file and line, technical impact, recommended correction, and whether it blocks completion. Return exactly one outcome:
+
+- `APPROVED` — no findings.
+- `APPROVED_WITH_NON_BLOCKING_FINDINGS` — findings exist, none block completion.
+- `CHANGES_REQUESTED` — at least one finding blocks completion or required evidence is missing.
+
+Do not approve when the diff, requirements, or validation evidence needed for the review cannot be inspected.
+
+For an orchestrated ticket review, use the supplied ticket or state artifact. For a standalone review, ask only for missing context that prevents checking the diff against its requirements.
 
 ## Process
 
@@ -36,7 +44,7 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, skip the **Spec** axis and report "no spec available". **Excess** still runs: it uses the commit list and whatever problem statement exists. With no problem statement, it reports dead code and unnecessary complexity only, and says over-fixes were not judged.
 
-The Spec axis also checks that all tests in the current project were run after the change (see `testing`). If the product has a user-visible UI, it also checks that a UI integration case covers the changed flow and that the existing UI suite was in scope (see `ui-testing`).
+The Spec axis checks that relevant ticket tests and static checks were run (see `testing`). Initiative QA runs the full project suite after all tickets are approved. If the product has a user-visible UI, check for an integration case covering the changed flow; do not require the full UI suite before ticket review (see `ui-testing`).
 
 When the change is **bug-class** (issue, spec, or initiative class says bug), Spec also requires a **reproducing test** in the diff (or already covering the report) unless a **documented exception** appears in the issue or commit material in scope for the review. A clear documented exception → no Spec finding for the missing test. Feat and improvement changes are not newly required to add a reproducing test.
 
@@ -79,7 +87,7 @@ Run Standards, then Spec, then Excess in this session. Do not spawn a sub-agent.
 
 - The diff command and commit list.
 - The path or fetched contents of the spec.
-- Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour or contract in the diff that the spec did not ask for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Scope creep is unrequested product or contract behavior only. Do not report dead code, extra structure, or a wider fix that does not add behavior; Excess owns those. Also report when all tests in the current project were not run after a code change. If the product has a user-visible UI, also report a missing UI integration case for the changed flow or a skipped UI regression suite. For bug-class changes, also report a missing reproducing test when no documented exception is in the issue or commit material in scope; do not report that gap when a clear documented exception is present; do not require a reproducing test for feat or improvement. Quote the spec line for each finding. Under 400 words.
+- Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour or contract in the diff that the spec did not ask for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Scope creep is unrequested product or contract behavior only. Do not report dead code, extra structure, or a wider fix that does not add behavior; Excess owns those. Also report when relevant ticket tests were not run. If the product has a user-visible UI, report a missing UI integration case for the changed flow; do not require the full UI suite before ticket review. For bug-class changes, report a missing reproducing test unless a clear documented exception exists; do not require a reproducing test for feat or improvement. Quote the spec line for each finding. Under 400 words.
 
 **Excess** uses:
 
