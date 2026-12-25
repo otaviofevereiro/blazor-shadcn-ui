@@ -316,6 +316,32 @@
   /* border-radius is synced from the content in JS (syncWrapperToContent) */
 }
 
+/*
+ * Open overlays: `animate-in` / `fade-in-0` / `zoom-in-95` run a 0%-only `enter`
+ * keyframe on the same node as the surface fill. Inside `.neoui-portal { display:
+ * contents }` that animation does not complete, so the panel's background never
+ * paints (text still does). Same bug on every portaled menu, select, popover,
+ * tooltip, hover card, dialog, sheet, and alert dialog.
+ *
+ * Catch-all is structural, not slot-named: FloatingPortal wraps content in
+ * `[data-portal-content]`; Dialog/Sheet/AlertDialog register on ContainerPortalHost
+ * as `.neoui-portal` descendants with role=dialog|alertdialog (they use
+ * `bg-background`, not `bg-popover`). Overlays use `data-slot=overlay`.
+ *
+ * Drawer is in-flow (not a display:contents portal) — leave its slide animation.
+ * Accordion/collapsible `data-state=open` descendants inside a dialog are not
+ * direct portal children and must keep their height animation.
+ * Exit animations on `[data-state=closed]` are unchanged.
+ */
+[data-portal-content] > [data-state="open"],
+[data-state="open"].bg-popover,
+.neoui-portal [data-state="open"][role="dialog"],
+.neoui-portal [data-state="open"][role="alertdialog"],
+.neoui-portal [data-slot="overlay"][data-state="open"] {
+  animation: none;
+  opacity: 1;
+}
+
 /* Required for keyboard navigation visual feedback in Select/Combobox/DropdownMenu */
 @layer components {
   [role="option"][data-focused="true"] {
