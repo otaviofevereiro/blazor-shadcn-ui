@@ -36,6 +36,8 @@ public static class TailwindMerge
         ["inset"] = ["inset-x", "inset-y", "top", "right", "bottom", "left"],
         ["inset-x"] = ["left", "right"],
         ["inset-y"] = ["top", "bottom"],
+
+        ["overflow"] = ["overflow-x", "overflow-y"],
     };
 
     private static readonly Dictionary<string, string> TailwindGroups = new()
@@ -164,6 +166,7 @@ public static class TailwindMerge
     private static readonly Regex SpacingRegex = new(@"^(p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(\d+\.?\d*|auto)$", RegexOptions.Compiled);
     private static readonly Regex SizingRegex = new(@"^(w|h|min-w|min-h|max-w|max-h)-(.+)$", RegexOptions.Compiled);
     private static readonly Regex GapRegex = new(@"^(gap|gap-x|gap-y)-(\d+\.?\d*)$", RegexOptions.Compiled);
+    private static readonly Regex OverflowRegex = new(@"^overflow(?:-([xy]))?-(auto|hidden|visible|scroll|clip|\[.+\])$", RegexOptions.Compiled);
     
     // Color regexes updated to support opacity modifiers (e.g., bg-blue-500/80, text-red-500/50)
     // and arbitrary values (e.g., bg-[#fff], text-[rgb(255,0,0)])
@@ -390,6 +393,17 @@ public static class TailwindMerge
             if (TailwindGroups.TryGetValue(prefix, out var gapGroup))
                 return CombineModifiersWithGroup(modifiers, gapGroup);
             return null;
+        }
+
+        // overflow-* is a shorthand that sets both axes; overflow-x/y are axis-specific.
+        // Without this group, cn("overflow-x-auto", "overflow-visible") keeps both classes
+        // and CSS computes overflow-y back to auto — DataTable row menus stay clipped.
+        var overflowMatch = OverflowRegex.Match(baseClass);
+        if (overflowMatch.Success)
+        {
+            var axis = overflowMatch.Groups[1].Value;
+            var overflowGroup = axis.Length == 0 ? "overflow" : $"overflow-{axis}";
+            return CombineModifiersWithGroup(modifiers, overflowGroup);
         }
 
         // Check text colors

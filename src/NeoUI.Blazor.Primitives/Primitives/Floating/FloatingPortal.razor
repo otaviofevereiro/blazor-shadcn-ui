@@ -308,22 +308,36 @@
     {
         if (!_isMounted)
         {
-            // First mount: register portal immediately (regardless of IsOpen)
-            _previousIsOpen = IsOpen;  // Initialize edge tracking BEFORE any async operations
-            await MountPortalAsync();
-
-            // If already open on mount, set up positioning
-            if (IsOpen)
+            // First mount: register portal immediately (regardless of IsOpen).
+            // Hold _isUpdatingVisibility so a nested OnAfterRender cannot start a
+            // second setup while MountPortalAsync is awaiting PortalHost.
+            // Do not advance _previousIsOpen until after SetupAsync: GetInitialStyle
+            // keeps the last hidden style while _previousIsOpen != IsOpen, which is
+            // the frame gap JS needs before makeVisible.
+            _isUpdatingVisibility = true;
+            try
             {
-                await SetupAsync();
+                await MountPortalAsync();
+
+                if (IsOpen)
+                {
+                    await SetupAsync();
+                }
+            }
+            finally
+            {
+                _previousIsOpen = IsOpen;
+                _isUpdatingVisibility = false;
             }
         }
         else if (IsOpen != _previousIsOpen && !_isUpdatingVisibility)
         {
-            // Visibility transition detected: guard against re-entry during async operations
+            // Visibility transition detected: guard against re-entry during async operations.
+            // Keep _previousIsOpen on the old edge until setup/hide finishes so a parent
+            // re-render (DataTable row menus) cannot rewrite the portal style to visible
+            // before JS applies the rAF position.
             _isUpdatingVisibility = true;
             var wasOpen = _previousIsOpen;
-            _previousIsOpen = IsOpen;  // Update BEFORE async call to block re-entrant calls from auto re-renders
 
             try
             {
@@ -352,6 +366,7 @@
             }
             finally
             {
+                _previousIsOpen = IsOpen;
                 _isUpdatingVisibility = false;
             }
         }
@@ -669,8 +684,10 @@
             return _lastStyle;
         }
 
-        // This prevents the content from "closing" when parent components re-render
-        _lastStyle = $"position: {Strategy.ToValue()}; z-index: {ZIndex}; left: {_positionLeft}px; top: {_positionTop}px;";
+        // Include visibility so a later Blazor style rewrite (PortalService.RefreshPortal
+        // on every parent render) cannot drop the JS `visibility:visible` assignment and
+        // leave a ForceMounted menu hidden for a frame after open.
+        _lastStyle = $"position: {Strategy.ToValue()}; z-index: {ZIndex}; left: {_positionLeft}px; top: {_positionTop}px; visibility: visible; opacity: 1; pointer-events: auto;";
         return _lastStyle;
     }
 

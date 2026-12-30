@@ -170,6 +170,18 @@ public static class ClassNamesTests
             ClassNames.cn("text-xs/relaxed", "text-sm"),
             "text-sm");
 
+        Test("overflow-visible supersedes overflow-x-auto",
+            ClassNames.cn("rounded-md border overflow-x-auto", "border-0 overflow-visible"),
+            "rounded-md border-0 overflow-visible");
+
+        Test("later overflow-x-auto does not evict overflow-visible",
+            ClassNames.cn("overflow-visible", "overflow-x-auto"),
+            "overflow-visible overflow-x-auto");
+
+        Test("overflow-y-hidden does not evict overflow-x-auto",
+            ClassNames.cn("overflow-x-auto", "overflow-y-hidden"),
+            "overflow-x-auto overflow-y-hidden");
+
         // StyleVariant scenario: base + registry override
         Test("StyleVariant rounded-4xl overrides base rounded-md",
             ClassNames.cn(

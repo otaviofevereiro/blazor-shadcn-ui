@@ -52,7 +52,7 @@
                     @Localizer["DataTable.Columns"]
                 </Button>
             </PopoverTrigger>
-            <PopoverContent Class="w-[200px] p-0" Side="@PopoverSide.Bottom" Align="@PopoverAlign.End">
+            <PopoverContent Class="w-[200px] p-0" Side="@PopoverSide.Bottom" Align="@PopoverAlign.End" Strategy="PositioningStrategy.Fixed">
                 <div class="p-3">
                     <div class="text-sm font-medium mb-1">@Localizer["DataTable.ToggleColumns"]</div>
                     @foreach (var column in Columns)

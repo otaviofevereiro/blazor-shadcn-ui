@@ -13,7 +13,7 @@
     <Description>Headless, unstyled Blazor primitive components with full accessibility support. Build your own component library using these composable primitives.</Description>
     <PackageTags>blazor;primitives;headless;ui;components;accessibility;radix;unstyled;wcag</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>v4.5.2: pointer-opened menus focus their container rather than the first item; stale focus markers clear on reopen and keyboard/assistive first-last focus remains intact.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.1.3: ForceMounted floating portals keep the last hidden style until JS applies the rAF position, and Blazor style rewrites after open retain visibility/opacity so menus do not blink closed.</PackageReleaseNotes>
     <!-- <PackageIcon>icon.png</PackageIcon> -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/otaviofevereiro/blazor-shadcn-ui</PackageProjectUrl>

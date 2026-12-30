@@ -14,7 +14,7 @@
     <Description>Over 75+ pre-styled Blazor components built with shadcn/ui design and Tailwind CSS with full .NET 10 support. Beautiful defaults that you can customize to match your brand.</Description>
     <PackageTags>blazor;ui;components;shadcn;tailwind;styled;design-system</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageReleaseNotes>v4.5.3: Browser text and formatted inputs accept delayed Value binding while pristine without callbacks or ValueRevision; edited drafts remain protected from stale renders and acknowledgements. Explicit replacements and same-value resets retain ValueRevision. Includes a delayed-loading demo; the Blazor path is unchanged. Requires NeoUI.Blazor.Primitives 4.5.2.</PackageReleaseNotes>
+    <PackageReleaseNotes>0.1.3: ForceMounted overlays stay hidden until JS positions them and Blazor style rewrites no longer drop visibility after open. DataTable overflow-visible overrides overflow-x-auto. Requires Otsail.Blazor.Shadcn.Primitives 0.1.3.</PackageReleaseNotes>
     <!-- <PackageIcon>icon.png</PackageIcon> -->
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/otaviofevereiro/blazor-shadcn-ui</PackageProjectUrl>

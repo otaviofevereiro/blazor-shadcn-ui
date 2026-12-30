@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 2026-12-30 — Overlay open blink (Otsail 0.1.3)
+
+> **Otsail.Blazor.Shadcn `0.1.3` and Otsail.Blazor.Shadcn.Primitives `0.1.3`.**
+> Publish with `package=all` (or Primitives then Lucide then Components) so ProjectReference versions match.
+
+- ForceMounted floating portals keep the last hidden style until JS applies the rAF position, and Blazor style rewrites after open retain `visibility`/`opacity`. DataTable row menus no longer flash hidden after opening.
+- TailwindMerge treats `overflow-*` as a shorthand that supersedes `overflow-x`/`overflow-y`, so `TableContainerClass="overflow-visible"` actually wins over DataTable's `overflow-x-auto`.
+- DataTable select-all dropdown and Columns popover use Fixed positioning so they are not clipped by the table scrollport.
+
 ## 2026-10-25 — v4.5.3 — Delayed Browser input binding
 
 > **Components: `v4.5.3`; Primitives remains `v4.5.2`.**

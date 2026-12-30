@@ -37,6 +37,19 @@ if (!multiSelect.Contains("await OpenChanged.InvokeAsync(isOpen)", StringCompari
 if (!multiSelect.Contains("await HandleOpenChanged(false)", StringComparison.Ordinal))
     throw new Exception("Close must go through HandleOpenChanged so Close, Escape, outside click, and CloseAsync all report close.");
 Console.WriteLine("Passed: MultiSelect OpenChanged fires from HandleOpenChanged and Close.");
+
+var tableOverflow = ClassNames.cn("rounded-md border overflow-x-auto", "border-0 overflow-visible");
+if (tableOverflow.Contains("overflow-x-auto", StringComparison.Ordinal) ||
+    !tableOverflow.Contains("overflow-visible", StringComparison.Ordinal))
+    throw new Exception($"overflow-visible must supersede overflow-x-auto. Got: {tableOverflow}");
+Console.WriteLine("Passed: overflow shorthand supersedes overflow-x.");
+
+var portalSource = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "FloatingPortal.razor"));
+if (!portalSource.Contains("visibility: visible; opacity: 1; pointer-events: auto;", StringComparison.Ordinal))
+    throw new Exception("Open FloatingPortal style must retain visibility after Blazor rewrites.");
+if (portalSource.Contains("_previousIsOpen = IsOpen;  // Update BEFORE async call", StringComparison.Ordinal))
+    throw new Exception("ForceMount must not advance _previousIsOpen before SetupAsync.");
+Console.WriteLine("Passed: FloatingPortal open style retains visibility until JS positions.");
 public sealed class CyclicValue { public CyclicValue Self => this; }
 public sealed class NoInterop : IJSRuntime {
     public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) => throw new Exception("Static rendering must not invoke JavaScript.");

@@ -100,7 +100,7 @@
                                                               AriaLabel="@Localizer["DataTable.SelectRowsAriaLabel"]"
                                                               Class="pointer-events-none" />
                                                 </DropdownMenuTrigger>
-                                                <DropdownMenuContent Side="PopoverSide.Bottom" Align="PopoverAlign.Start">
+                                                <DropdownMenuContent Side="PopoverSide.Bottom" Align="PopoverAlign.Start" Strategy="PositioningStrategy.Fixed">
                                                     <DropdownMenuItem OnClick="@HandleSelectAllOnCurrentPage">
                                                         @Localizer["DataTable.SelectAllOnPage", _processedData.Count()]
                                                     </DropdownMenuItem>

@@ -241,7 +241,7 @@ Use `PreprocessData` for async transformations (e.g. server fetch after initial 
 | `ExpandedValuesChanged` | `EventCallback<IReadOnlySet<TKey>>` | — | Fires when the set of expanded rows changes (tree mode). |
 | `ValueField` | `Expression<Func<TData, TKey>>?` | `null` | Key field selector used to identify rows in tree mode. |
 | `SyncWidthOnResize` | `bool` | `false` | Re-synchronize column widths when the browser window is resized. |
-| `TableContainerClass` | `string?` | `null` | Extra CSS classes on the scrollable table container `<div>`. |
+| `TableContainerClass` | `string?` | `null` | Extra CSS classes on the scrollable table container `<div>`. `overflow-visible` replaces the default `overflow-x-auto` so in-table menus are not clipped. |
 | `ColumnSizing` | `TableColumnSizing` | `Auto` | Column width algorithm: `Auto` (content-driven) or `Fixed` (equal distribution). |
 
 > **Localization**: All UI strings (pagination labels, empty/loading states, ARIA attributes) use `ILocalizer` for localization — override via `DefaultLocalizer` keys or a custom `ILocalizer` implementation. See [Localization docs](../../README.md#localization).

@@ -899,7 +899,10 @@ public partial class DataTable<TData> : ComponentBase, IAsyncDisposable where TD
     /// <summary>
     /// Gets the computed CSS classes for the table container element.
     /// overflow-x-auto is always present so sticky columns work from the first render
-    /// without waiting for a re-render to detect HasPinnedColumns.
+    /// without waiting for a re-render to detect HasPinnedColumns. Hosts that need
+    /// in-table menus to paint outside the scrollport can pass
+    /// <c>TableContainerClass="overflow-visible"</c>; overflow is a TailwindMerge
+    /// shorthand and replaces overflow-x.
     /// </summary>
     private string TableContainerCssClass => ClassNames.cn(
         "rounded-md border overflow-x-auto",
